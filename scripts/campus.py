@@ -30,6 +30,141 @@ def corners(b):
     return [(b['x']+u*b['w']*c/2-v*b['d']*s/2,b['y']+u*b['w']*s/2+v*b['d']*c/2)
             for u,v in [(-1,-1),(1,-1),(1,1),(-1,1)]]
 
+def style(row):
+    name=row['名称']
+    kind=row.get('类型','') or next((k for k,words in [
+        ('食堂',('食堂','餐厅')),('宿舍',('宿舍','学生公寓')),
+        ('教学楼',('教学楼','教学主楼'))] if any(w in name for w in words)),'体量')
+    require(kind in ('体量','教学楼','食堂','宿舍'),'类型应为教学楼、宿舍、食堂或体量')
+    faces=row.get('门向','') or '南'
+    require(set(faces)<=set('南北东西') and len(set(faces))==len(faces),'门向填南、北、东、西，可连续填写')
+    return kind,faces
+
+
+def decorate(b, parent, mesh, collection, materials):
+    """Batch real geometry by component and material, in parent-local metres."""
+    kind=b['kind']
+    if kind=='体量' or not b['levels'].isdigit():return {}
+    W,D,H=b['w'],b['d'],b['h']
+    floors=int(b['levels'])
+    step=H/floors
+    if min(W,D)<6 or step<2.6:return {}
+    dorm=kind=='宿舍'
+    hall=kind=='食堂'
+    parts={}
+    turn=0
+    def box(tag,material,x,y,z,a,d,h):
+        vs,fs=parts.setdefault((tag,material),([],[]))
+        n=len(vs)
+        for Z in (z,z+h):
+            for X,Y in [(x-a/2,y-d/2),(x+a/2,y-d/2),(x+a/2,y+d/2),(x-a/2,y+d/2)]:
+                vs.append((X,Y,Z) if turn==0 else (-Y,X,Z) if turn==1 else (-X,-Y,Z) if turn==2 else (Y,-X,Z))
+        for face in [(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]:
+            fs.append(tuple(n+j for j in face))
+    def rail(tag,x,y,z,length,rise):
+        box(tag,'边',x,y+length/2,z,.065,abs(length),.065)
+        vertices=parts[tag,'边'][0]
+        for idx in range(len(vertices)-8,len(vertices)):
+            X,Y,Z=vertices[idx]
+            local_y=(Y,-X,-Y,X)[turn]
+            vertices[idx]=(X,Y,Z+rise*(local_y-y)/length)
+    for turn,face in enumerate('南东北西'):
+        width,depth=(W,D) if turn%2==0 else (D,W)
+        y=-depth/2
+        door=face in b['doors']
+        bays=max(1,round(width/(3.5 if dorm else 4.5 if hall else 3.9)))
+        if door and bays%2==0:bays+=1
+        pitch=width/bays
+        door_w=min(width*.46,5.8 if hall else 2.45 if dorm else 3.85)
+        for level in range(floors):
+            z=level*step
+            box('层带','石',0,y-.045,z+.01,width,.10,.19 if not level else .105)
+            for j in range(bays):
+                x=(j-(bays-1)/2)*pitch
+                a=pitch*(.56 if dorm else .89 if hall else .76)
+                if door and level==0 and abs(x)-a/2<door_w/2+.48:continue
+                base=z+step*(.15 if hall else .285)
+                h=step*(.70 if hall else .51 if dorm else .57)
+                box('窗框','边',x,y-.057,base-.06,a+.12,.12,h+.12)
+                box('窗玻璃','玻璃',x,y-.125,base,a,.035,h)
+                for u in ([0] if dorm else [-.165,.165]):
+                    box('窗梃','边',x+a*u,y-.158,base,.052,.06,h)
+                box('横梃','边',x,y-.158,base+h*.73,a,.055,.046)
+                box('窗台','石',x,y-.14,base-.10,a+.23,.34,.085)
+                if dorm and level and width>=depth:
+                    box('阳台','石',x,y-.52,z,a+.48,1.08,.13)
+                    box('栏板','主色',x,y-1.01,z+.13,a+.48,.10,.51)
+                    box('扶手','边',x,y-1.03,z+1,a+.51,.08,.065)
+                    for u in range(-2,3):
+                        box('栏杆','边',x+u*(a+.4)/4,y-1.03,z+.61,.048,.06,.43)
+                    for sign in (-1,1):
+                        box('侧栏','石',x+sign*(a+.38)/2,y-.52,z+.1,.1,.98,.91)
+                elif not dorm:
+                    box('遮阳','主色',x,y-.24,base+h+.07,a+.26,.53 if hall else .32,.085)
+        if not door:continue
+        a=door_w
+        height=min(step*.78,3.45)
+        box('门厅','主色',0,y-.16,.34,a+.54,.33,height-.28)
+        box('门扇','玻璃',0,y-.34,.45,a,.07,height-.56)
+        for i in range(-2,3):
+            box('门框','边',a*i/4,y-.4,.45,.065,.08,height-.55)
+        box('门楣','边',0,y-.41,height-.49,a,.085,.085)
+        for sign in (-1,1):
+            box('把手','石',.12*sign,y-.45,1.18,.045,.09,.5)
+            box('门柱','石',sign*(a/2+.19),y-1.4,.45,.21,.21,height-.45)
+        box('雨棚','主色',0,y-1.01,height,a+.94,2.12,.16)
+        box('平台','石',0,y-.87,0,a+.86,1.75,.45)
+        for j in range(3):
+            box('外梯','石',0,y-1.925-.35*j,0,a+.86,.35,.3375-.1125*j)
+        for sign in (-1,1):
+            for j in range(4):
+                box('梯栏','边',sign*(a/2+.31),y-1.575-.35*j,.45-.1125*j,.06,.06,.87)
+            rail('梯扶手',sign*(a/2+.31),y-1.575,1.29,-1.05,-.3375)
+    turn=0
+    # Separate switchback flights inside the envelope. Hide just the mass to inspect.
+    if floors>1:
+        n=max(7,math.ceil(step/.36))
+        run=min(.29*n,D-2.6)
+        x=-W/2+1.8
+        for floor in range(floors):
+            z=floor*step
+            box('楼层平台','石',x,-run/2-.6,z,3,1.2,.12)
+            if floor==floors-1:break
+            box('折返平台','石',x,run/2+.6,z+step/2,3,1.2,.12)
+            for flight,sign in enumerate((1,-1)):
+                start=z+flight*step/2
+                for j in range(n):
+                    y=sign*(-run/2+(j+.5)*run/n)
+                    top=start+(j+1)*step/(2*n)+.12
+                    box('楼梯踏步','石',x-sign*.75,y,top-.22,1.45,run/n,.22)
+                    for edge in (-1,1):
+                        box('楼梯立柱','边',x-sign*.75+edge*.66,y,top-.03,.043,.043,.94)
+                for edge in (-1,1):
+                    rail('楼梯扶手',x-sign*.75+edge*.66,-sign*run/2,start+1.02+step/(4*n),sign*run,step/2)
+    box('平屋面','屋面',0,0,H,W+.16,D+.16,.12)
+    for sign in [-1,1]:
+        box('女儿墙','石',0,sign*(D/2-.08),H+.12,W,.16,.52)
+        box('女儿墙','石',sign*(W/2-.08),0,H+.12,.16,D-.32,.52)
+    for i in range(max(1,int(W/30))):
+        x=W*((i+.5)/max(1,int(W/30))-.5)
+        box('排风机房' if hall else '楼梯间','石',x,D*.14,H+.12,3.6,2.8,1.45 if hall else 2.5)
+        box('压顶','主色',x,D*.14,H+(1.57 if hall else 2.62),3.88,3.08,.15)
+        for j in range(4):
+            box('百叶','边',x,D*.14-1.42,H+.48+j*.16,2.36,.09,.08)
+        if hall:
+            for sign in [-1,1]:
+                box('风管','屋面',x+sign*.98,-D*.12,H+.15,.7,D*.31,.61)
+                box('排气罩','边',x+sign*.98,-D*.26,H+.76,.93,.92,.35)
+    counts={}
+    for (tag,key),(vs,fs) in parts.items():
+        obj=mesh(b['id']+'_'+tag,vs,fs,materials[key],collection)
+        obj.parent=parent
+        obj['part']=tag
+        obj['building']=b['id']
+        counts[tag]=len(vs)//8
+    return counts
+
+
 def load(src):
     meta=json.loads((src/'场地.json').read_text('utf-8-sig'))
     require(meta.get('单位')=='m','请先把坐标换算为米，单位填 m')
@@ -55,7 +190,8 @@ def load(src):
             x,y,z,w,d,h,angle=nums([row[k] for k in NUM],7,loc)
             require(min(w,d,h)>0,loc+'宽、深、高必须为正')
             require(not row['层数'] or (row['层数'].isdigit() and int(row['层数'])>0),loc+'层数填正整数或留空')
-            buildings.append(dict(id=key,name=row['名称'],x=x,y=y,z=z,w=w,d=d,h=h,angle=angle,
+            kind,doors=style(row)
+            buildings.append(dict(kind=kind,doors=doors,id=key,name=row['名称'],x=x,y=y,z=z,w=w,d=d,h=h,angle=angle,
                          levels=row['层数'] or '待核',plan=row['平面依据'],height=row['高度依据'],note=row['入口备注'] or '待核'))
     require(buildings,'建筑.csv 没有体量数据。请先填写至少一行。')
     pts=list(border)+[pt for b in buildings for pt in corners(b)]+[pt for _,p in zones for pt in p]
@@ -138,6 +274,10 @@ def build(data,out):
         layer=1+max((k for L,R,B,T,k in stacked if l<=R and r>=L and b<=T and t>=B),default=-1)
         stacked.append((l,r,b,t,layer))
         flat(name,pts,-.008*layer,material)
+    detail=group('04_建筑细节')
+    palette={k:mat(k,v) for k,v in {'石':(.68,.67,.61),'边':(.12,.18,.22),'玻璃':(.055,.16,.25),'屋面':(.38,.43,.44),'教学楼':(.075,.28,.4),'宿舍':(.56,.21,.11),'食堂':(.08,.38,.29)}.items()}
+    expected_parts={}
+    details=[]
     for b in data['buildings']:
         w,d,h=b['w']/2,b['d']/2,b['h']
         v=[(x,y,z) for z in (0,h) for x,y in [(-w,-d),(w,-d),(w,d),(-w,d)]]
@@ -146,6 +286,12 @@ def build(data,out):
         ob.location=(b['x'],b['y'],b['z']);ob.rotation_euler.z=math.radians(b['angle'])
         for k in ['id','name','levels','plan','height','note']: ob[k]=b[k]
         ob['height_m']=h
+        ob['kind']=b['kind']
+        parts=decorate(b,ob,mesh,detail,dict(palette,主色=palette[b['kind'] if b['kind']!='体量' else '石']))
+        if parts:
+            expected_parts[b['id']]=parts
+            details.append(f"{b['id']} {b['kind']} 门向(局部)={b['doors']} 窗={parts.get('窗玻璃',0)} 门={parts['门扇']} 入口踏步={parts['外梯']} 楼层踏步={parts.get('楼梯踏步',0)} 屋面={parts['平屋面']}")
+
     x0,y0,x1,y1=data['bounds']; side=max(x1-x0,y1-y0,max(abs(b['z'])+b['h'] for b in data['buildings']))
     aim=Vector(((x0+x1)/2,(y0+y1)/2,0))
     def cam(name,offset,scale):
@@ -177,6 +323,14 @@ def build(data,out):
     bpy.ops.export_scene.gltf(filepath=str(glb),export_format='GLB',export_extras=True,export_cameras=False,export_lights=False)
     # Re-open each saved asset independently; check that IDs, dimensions and orientation survived export.
     def verify(label):
+        got={}
+        for part in bpy.context.scene.objects:
+            if part.get('building'):
+                require(part.parent and part.parent.get('id')==part['building'],label+' 细节归属错误')
+                group=got.setdefault(part['building'],{})
+                require(part['part'] not in group,label+' 重复构件')
+                group[part['part']]=sum(len(f.vertices)-2 for f in part.data.polygons)/12
+        require(got==expected_parts,label+' 构件数量或类别不符')
         actual=[o for o in bpy.context.scene.objects if o.get('id') and o.type=='MESH']
         idx={o['id']:o for o in actual}
         require(len(idx)==len(actual)==len(data['buildings']),label+' 编号统计不一致')
@@ -191,7 +345,7 @@ def build(data,out):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(glb))
     result.append(verify('GLB'))
-    return result
+    return result+[f'两种格式细节核对通过：{len(details)} 组',*details]
 
 def main():
     inside='--' in sys.argv
@@ -206,7 +360,7 @@ def main():
     draw(data,out/'编号总图.svg')
     results=build(data,out)
     notes=[info,'坐标：米，东 +X，北 +Y，上 +Z。原点：'+data['origin'],*results,
-        '此为场地与矩形体量，不含窗门、树木、碰撞或写实材质。层数和入口只作元数据。',
+        '外立面为参数化示意，含独立楼梯示意，不含房间、可通行门洞及碰撞。',
         '待人工复核：楼号/照片、道路连通、叠图偏差、进门视线、朝向、相邻体块接缝。','输入摘要 SHA-256：']
     for f in ['建筑.csv','场地.json']: notes.append(f+'  '+sha256((src/f).read_bytes()).hexdigest())
     (out/'回读检查.txt').write_text('\n'.join(notes)+'\n',encoding='utf-8-sig')

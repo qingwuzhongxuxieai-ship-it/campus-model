@@ -34,6 +34,26 @@ class CampusTests(unittest.TestCase):
         hall = next(b for b in data['buildings'] if b['id'] == 'B13')
         self.assertEqual((hall['name'], hall['levels'], hall['h']), ('报告厅','1',7.2))
 
+    def test_styles(self):
+        for name,kind in [('二号教学楼','教学楼'),('学生公寓','宿舍'),('餐厅','食堂'),('报告厅','体量')]:
+            self.assertEqual(campus.style({'名称':name}), (kind,'南'))
+        self.assertEqual(campus.style({'名称':'教学楼','类型':'体量','门向':'南西'}), ('体量','南西'))
+        with self.assertRaises(ValueError):
+            campus.style({'名称':'宿舍','门向':'南南'})
+
+    def test_detail_geometry(self):
+        class Part(dict):
+            pass
+        def mesh(name,vs,fs,mat,collection):
+            self.assertEqual(len(vs)*6,len(fs)*8)
+            return Part()
+        colors=dict.fromkeys(['石','边','玻璃','屋面','主色'])
+        for kind,feature in [('教学楼','遮阳'),('宿舍','阳台'),('食堂','风管')]:
+            b=dict(id='B01',kind=kind,w=30,d=14,h=12,levels='3',doors='南西')
+            parts=campus.decorate(b,None,mesh,None,colors)
+            self.assertTrue(parts[feature]>0 and parts['楼梯踏步']>0)
+            self.assertEqual((parts['门扇'],parts['外梯'],parts['女儿墙']),(2,6,4))
+
     def test_plan(self):
         data = campus.load(self.project)
         data['title'] = 'A & B <校区>'

@@ -2,7 +2,21 @@
 
 [中文说明](README.md) · [Example site plan](docs/plan.svg) · [Modeling guide in Chinese](references/制作手册.md)
 
-[Download the skill](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/download/v0.1.0/campus-model-skill.zip) · [v0.1.0 release notes](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/tag/v0.1.0) · [MIT license](LICENSE)
+[Download the skill](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/download/v0.2.0/campus-model-skill.zip) · [v0.2.0 release notes](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/tag/v0.2.0) · [MIT license](LICENSE)
+
+## v0.2.0 · Building presets
+
+Optional 建筑.csv fields: 类型 (教学楼 / 宿舍 / 食堂 / 体量) and 门向 (local entrance sides, e.g. 南西 for south and west). Defaults: infer type from name, face south. Unsupported or underspecified blocks retain simple massing. Hide only the parent mesh to inspect the internal stair flights. The facades and stairs are illustrative, not walkable interiors.
+
+![B12](docs/B12.jpg)
+
+![B08](docs/B08.jpg)
+
+![B07](docs/B07.jpg)
+
+![B12 entrance](docs/B12-door.jpg)
+
+![Stairs](docs/stairs.jpg)
 
 ![Kuiwen campus massing model rendered from the included example](docs/cover.png)
 
@@ -51,7 +65,7 @@ python -B scripts/campus.py "assets/奎文示例"
 python -B -m unittest discover -s tests -v
 ```
 
-The cover is a presentation render with custom lighting, colors and base. Windows, vegetation, detailed materials and interactive navigation are separate production steps. This independent example uses approximate local coordinates and includes no source photography or official campus model.
+The cover is a presentation render with custom lighting, colors and base. Vegetation, detailed materials and interactive navigation are separate production steps. This independent example uses approximate local coordinates and includes no source photography or official campus model.
 
 ## License
 

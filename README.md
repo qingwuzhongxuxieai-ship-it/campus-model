@@ -2,7 +2,23 @@
 
 [English](README.en.md) · [白模操作手册](references/白模操作.md) · [建模与校对方法](references/制作手册.md) · [查看示例总图](docs/plan.svg)
 
-[下载 Skill 安装包](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/download/v0.1.0/campus-model-skill.zip) · [v0.1.0 发行说明](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/tag/v0.1.0) · [MIT 许可证](LICENSE)
+[下载 Skill 安装包](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/download/v0.2.0/campus-model-skill.zip) · [v0.2.0 发行说明](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/tag/v0.2.0) · [MIT 许可证](LICENSE)
+
+## v0.2.0 · 参数化建筑
+
+建筑.csv 可选两列：**类型**（教学楼、宿舍、食堂、体量；留空按名称推断）、**门向**（局部方位，如 南西 表示南门和西门；留空默认南，随楼栋旋转）。旧表仍可用。未匹配类型、层数未知、宽深不足 6 米或平均层高不足 2.6 米时保留基础体量。只要白模时把类型填为“体量”。
+
+饰面按建筑 ID 挂在主体下。教学楼配分格窗和遮阳板，宿舍长边有阳台和护栏，食堂配宽玻璃窗、风管与排风机房。入口带雨棚、门扇、把手、外梯和扶手。多层楼含双跑折返楼梯、平台与扶手；在 Blender 中单独隐藏主体网格（不要隐藏子级），查看楼内楼梯。楼梯位置和立面均为程序推定，未建房间、贯通门洞或碰撞；输出后核对外挑构件与邻楼、道路和地面高差。不要把样式或默认门向当作现场证据。
+
+![B12](docs/B12.jpg)
+
+![B08](docs/B08.jpg)
+
+![B07](docs/B07.jpg)
+
+![B12 entrance](docs/B12-door.jpg)
+
+![Stairs](docs/stairs.jpg)
 
 ![用奎文校区示例数据生成的三维体量示意图](docs/cover.png)
 
@@ -71,7 +87,7 @@ blender -b --factory-startup --python-exit-code 1 -P scripts/campus.py -- "asset
 | `体量白模.glb` | 用于三维预览或接入其他工具的基础模型 |
 | `回读检查.txt` | 两种模型分别重开后的建筑编号、角点核对结果及输入摘要 |
 
-> 封面用示例模型另做配色、灯光和底座展示。脚本生成的是场地和矩形体量，门窗、树木、写实材质、漫游和碰撞属于后续工作。回读一致只说明数值在导出前后一致，不代表现场测量精度。
+> 封面用示例模型另做配色、灯光和底座展示。树木、写实材质、漫游和碰撞属于后续工作。回读一致只说明数值在导出前后一致，不代表现场测量精度。
 
 ## 换成自己的学校
 
