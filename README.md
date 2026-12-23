@@ -2,6 +2,8 @@
 
 [English](README.en.md) · [白模操作手册](references/白模操作.md) · [建模与校对方法](references/制作手册.md) · [查看示例总图](docs/plan.svg)
 
+[下载 Skill 安装包](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/download/v0.1.0/campus-model-skill.zip) · [v0.1.0 发行说明](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/tag/v0.1.0) · [MIT 许可证](LICENSE)
+
 ![用奎文校区示例数据生成的三维体量示意图](docs/cover.png)
 
 **在 Codex 里输入学校和校区名称，开始还原一座校园。** Campus Model 把校区总图、航拍和现场照片整理成可追溯的建筑台账，再用 Blender 生成可编辑的白模和带编号的总图。发现某栋楼不对时，可以按编号修订，不必从头重做。
@@ -25,7 +27,7 @@ $ErrorActionPreference = 'Stop'
 $base = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
 $dest = Join-Path $base 'skills/campus-model'
 if (Test-Path -LiteralPath $dest) { throw "已存在：$dest，请先检查版本。" }
-$items = 'SKILL.md','agents','assets','references','scripts'
+$items = 'SKILL.md','LICENSE','agents','assets','references','scripts'
 foreach ($item in $items) { if (!(Test-Path -LiteralPath $item)) { throw "缺少 $item，请在仓库根目录运行。" } }
 New-Item -ItemType Directory -Path $dest -Force | Out-Null
 Copy-Item -LiteralPath $items -Destination $dest -Recurse
@@ -90,3 +92,7 @@ python -B -m unittest discover -s tests -v
 反馈建模问题时请给出建筑 ID、预期结果、实际结果和最小复现数据。不要在公开 Issue 中附带个人信息、凭据或未获准分享的照片。
 
 示例来自山东信息职业技术学院奎文校区的独立建模实践，使用局部相对坐标和估算尺寸，并非学校官方模型或测绘成果。仓库不含原始航拍、校方全景、现场照片及历史漫游工程。
+
+## 许可证
+
+本项目采用 [MIT 许可证](LICENSE)。示例中的学校名称用于标识建模对象，仓库不含第三方原始地图、照片或校方全景素材。

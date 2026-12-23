@@ -2,6 +2,8 @@
 
 [中文说明](README.md) · [Example site plan](docs/plan.svg) · [Modeling guide in Chinese](references/制作手册.md)
 
+[Download the skill](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/download/v0.1.0/campus-model-skill.zip) · [v0.1.0 release notes](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/tag/v0.1.0) · [MIT license](LICENSE)
+
 ![Kuiwen campus massing model rendered from the included example](docs/cover.png)
 
 **Turn campus references into an editable Blender massing model.** Start with a school and campus name in Codex, or run the generator offline on an existing site plan and building schedule. Each building or wing keeps the same ID in the table, the site plan and the 3D scene.
@@ -26,7 +28,7 @@ Tested with Blender 4.5.14 LTS and its glTF importer/exporter. The included exam
 
 ## Use with Codex
 
-Create a new folder named `campus-model` in your Codex skills directory (typically `~/.codex/skills/`). Copy `SKILL.md`, `agents/`, `assets/`, `references/` and `scripts/` into it. Do not overwrite an existing installation. In a session where the skill is available, send a school and campus name, or invoke it explicitly:
+Create a new folder named `campus-model` in your Codex skills directory (typically `~/.codex/skills/`). Copy `SKILL.md`, `LICENSE`, `agents/`, `assets/`, `references/` and `scripts/` into it. Do not overwrite an existing installation. In a session where the skill is available, send a school and campus name, or invoke it explicitly:
 
 ```text
 $campus-model Start with 山东信息职业技术学院 · 奎文校区.
@@ -50,3 +52,7 @@ python -B -m unittest discover -s tests -v
 ```
 
 The cover is a presentation render with custom lighting, colors and base. Windows, vegetation, detailed materials and interactive navigation are separate production steps. This independent example uses approximate local coordinates and includes no source photography or official campus model.
+
+## License
+
+[MIT](LICENSE). Campus names identify the example. Third-party source maps, photos and panoramas are not included.
