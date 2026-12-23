@@ -1,0 +1,29 @@
+# Build products and local projects
+*.blend
+*.blend[0-9]*
+*.glb
+*.gltf
+*.fbx
+*.zip
+*.log
+/out/
+/build/
+/dist/
+/projects/
+/我的校区*/
+/试跑-*/
+/编号总图.svg
+/回读检查.txt
+
+# Local tools, settings and credentials
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+.codex/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

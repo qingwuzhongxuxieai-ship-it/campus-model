@@ -1,0 +1,6 @@
+interface:
+  display_name: "校园三维建模"
+  short_description: "只需给出学校和校区名称，自动启动校园复原、白模制作与校对"
+  default_prompt: "请用 $campus-model 根据学校名与校区名开始建模，优先复用同校区工程，先输出编号总图和可编辑白模。"
+policy:
+  allow_implicit_invocation: true
