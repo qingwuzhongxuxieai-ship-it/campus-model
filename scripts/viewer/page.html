@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src data: blob:; worker-src blob:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>@@TITLE@@ · 写实漫游</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<main id="studio">
+<canvas id="stage" tabindex="0" aria-label="三维校园。单击自由转向，鼠标向右看右、向上看上，Esc 退出。"></canvas>
+<div class="top">
+<header class="paper">
+<svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#124d47"/><g fill="none" stroke="#edf5ed" stroke-width="2"><path d="M6 29V14l13-7 15 7v15M19 7v22M11 17l4-2m-4 7 4-2m8-5 6 3m-6 2 6 3M5 31h30"/></g></svg>
+<div><div class="meta">CAMPUS MODEL <span>0.3.0</span></div><h1 id="title">@@TITLE@@</h1></div>
+</header>
+<nav class="paper" id="modes" aria-label="导航模式">
+<button data-mode="campus" title="全校鸟瞰（1）"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2ZM9 3v15M15 6v15"/></svg>鸟瞰</button>
+<button data-mode="orbit" title="查看单栋（2）"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5"/></svg>单栋</button>
+<button data-mode="walk" title="进入人眼高度，WASD 移动（3）"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m5 12 3-4 4-1 3 5 4 1M12 8l-2 7 5 3v4M10 15l-3 7"/></svg>步行</button>
+</nav>
+<div class="paper tools"><button id="home" aria-label="恢复初始视角" title="重置（R）"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 2 10"/></svg></button>
+<button id="help" aria-label="操作说明" title="操作说明（H）"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9.1 9a3 3 0 0 1 5.8 1.1c0 2.1-2.9 2-2.9 4m0 3v.11"/></svg></button>
+<button id="full" aria-label="全屏" title="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></div>
+</div>
+<aside id="inspector" class="paper">
+<div class="line"><span class="caps">建筑索引</span><button id="fold" aria-label="收起面板">收起 <span>−</span></button></div>
+<select id="building" aria-label="切换建筑"></select>
+<div id="details"><h2 id="name"></h2><div id="metrics"></div></div>
+<div class="miniheader"><span id="modeTag"></span><span id="profile">实时 PBR</span></div>
+<div class="mapbox"><canvas id="map" width="464" height="348" aria-label="点击平面图定位楼栋或步行位置"></canvas><span class="north">N ↑</span></div>
+<div class="maplegend" id="mapHint">点图定位楼栋</div>
+<div class="setting"><label for="speed">转向灵敏度</label><output id="speedVal" for="speed">1.0×</output></div>
+<input type="range" id="speed" min="0.25" max="2.50" value="1.00" step=".05">
+<label class="setting check"><input id="patina" type="checkbox" checked><span>局部旧化</span><small id="wearTxt"></small></label>
+</aside>
+<button id="expand" class="paper" hidden>建筑索引</button>
+<div class="reticle" hidden id="reticle" aria-hidden="true"></div>
+<div id="zoom" class="paper"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button></div>
+<div id="stick" hidden aria-label="触屏移动摇杆"><span></span></div>
+<section id="tour">
+<div class="status" id="status" role="status" aria-live="polite">单击画面即可松手转向 · Esc 退出</div>
+<div id="views" class="paper">
+<button data-shot="whole">整栋</button><button data-shot="entrance">入口</button><button data-shot="wall">窗带</button>
+<button data-shot="roof">屋顶</button><button data-shot="stairs">楼梯</button><button data-shot="side">侧面</button>
+</div>
+</section>
+<button id="free" class="paper" aria-pressed="false"><span class="lens"></span><span id="freeLabel">自由视角</span><kbd>G</kbd></button>
+<div id="toast" hidden role="status"></div>
+<div id="loader"><div><div class="meta">CAMPUS MODEL  /  0.3.0</div><h2 id="loadTitle">正在载入校园</h2><p id="loadDetail">读取本地纹理、建筑与光照…</p><div id="bar"></div></div></div>
+</main>
+<dialog id="manual">
+<form method="dialog"><button aria-label="关闭">×</button></form>
+<span class="caps">使用说明</span><h2>不用按住鼠标</h2>
+<p>单击三维画面，松开后直接移动鼠标，也可以按 <b>G</b>。向右看右、向上看上；单栋模式下相机绕楼移动。再次单击或 <b>Esc</b> 释放。切走窗口时会自动停止。</p>
+<p><b>1 / 2 / 3</b>　鸟瞰、单栋、步行。单栋可查看入口、窗带、屋面、楼梯。步行时用 <b>WASD</b> 或方向键移动，<b>Shift</b> 加速。<b>R</b> 复位。</p>
+<p>未启用鼠标锁定时，在画面内移动也能自由转向。右键拖动可平移；滚轮或双指可缩放。触屏用单指划转，步行用左下摇杆。</p>
+<p>这是外观核对工具，地面行走只用建筑矩形边界避让。台阶、门洞、楼内路线和细节碰撞未模拟。雨痕、磨亮、褪色和设备旧化是美术表现，不是实地勘查。</p>
+<p id="about"></p>
+<details><summary>Three.js 许可</summary><pre>@@LICENSE@@</pre></details>
+</dialog>
+<script type="application/json" id="catalog">@@CATALOG@@</script>
+<script type="application/octet-stream" id="binary">@@GLB@@</script>
+<script>@@LIB@@</script>
+<script>(()=>{'use strict';
+@@CAMERA@@
+@@APP@@
+})();</script>
+</body></html>

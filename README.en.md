@@ -2,7 +2,13 @@
 
 [中文说明](README.md) · [Example site plan](docs/plan.svg) · [Modeling guide in Chinese](references/制作手册.md)
 
-[Download the skill](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/download/v0.2.0/campus-model-skill.zip) · [v0.2.0 release notes](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/tag/v0.2.0) · [MIT license](LICENSE)
+[Download the skill](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/download/v0.3.0/campus-model-skill.zip) · [v0.3.0 release notes](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/tag/v0.3.0) · [MIT license](LICENSE)
+
+## v0.3.0 · Weathered materials and free look
+
+Run scripts/生成写实.ps1 with -Project ./assets/奎文示例 -OutDir ./out/look. Click once and move without holding a button. Esc releases the pointer. Cycles preview with the portable library:
+
+![Facade](docs/patina.jpg)
 
 ## v0.2.0 · Building presets
 

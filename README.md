@@ -2,7 +2,13 @@
 
 [English](README.en.md) · [白模操作手册](references/白模操作.md) · [建模与校对方法](references/制作手册.md) · [查看示例总图](docs/plan.svg)
 
-[下载 Skill 安装包](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/download/v0.2.0/campus-model-skill.zip) · [v0.2.0 发行说明](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/tag/v0.2.0) · [MIT 许可证](LICENSE)
+[下载 Skill 安装包](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/download/v0.3.0/campus-model-skill.zip) · [v0.3.0 发行说明](https://github.com/qingwuzhongxuxieai-ship-it/campus-model/releases/tag/v0.3.0) · [MIT 许可证](LICENSE)
+
+## v0.3.0 · 写实与自由视角
+
+[写实与漫游操作](references/写实与漫游.md) · 按窗台、墙脚和屋面生成不均匀的旧化。单击画面，松开鼠标即可转头，Esc 退出。下图为公开材质库的 Blender 渲染。
+
+![Facade](docs/patina.jpg)
 
 ## v0.2.0 · 参数化建筑
 
@@ -87,7 +93,7 @@ blender -b --factory-startup --python-exit-code 1 -P scripts/campus.py -- "asset
 | `体量白模.glb` | 用于三维预览或接入其他工具的基础模型 |
 | `回读检查.txt` | 两种模型分别重开后的建筑编号、角点核对结果及输入摘要 |
 
-> 封面用示例模型另做配色、灯光和底座展示。树木、写实材质、漫游和碰撞属于后续工作。回读一致只说明数值在导出前后一致，不代表现场测量精度。
+> 封面用示例模型另做配色、灯光和底座展示。树木和精确碰撞属于后续工作。回读一致只说明数值在导出前后一致，不代表现场测量精度。
 
 ## 换成自己的学校
 

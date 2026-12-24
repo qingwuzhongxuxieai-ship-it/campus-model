@@ -313,6 +313,10 @@ def build(data,out):
     sc.render.engine='CYCLES';sc.cycles.samples=8;sc.render.resolution_x=sc.render.resolution_y=1200;sc.render.resolution_percentage=100
     for screen in bpy.data.screens:
         for area in screen.areas:
+            for space in area.spaces:
+                if space.type=='FILE_BROWSER' and space.params:
+                    space.params.directory=b'/'*1022
+                    space.params.directory=b'//'
             if area.type=='VIEW_3D':
                 sp=area.spaces.active; sp.clip_end=max(side*15,3000);sp.region_3d.view_distance=side*1.25;sp.region_3d.view_location=aim
                 sp.overlay.show_floor=False;sp.overlay.show_axis_x=False;sp.overlay.show_axis_y=False

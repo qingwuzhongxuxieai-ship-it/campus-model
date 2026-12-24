@@ -3,3 +3,6 @@
 *.jpg binary
 *.ps1 text eol=crlf
 *.csv text eol=lf
+
+*.hdr binary
+scripts/viewer/engine.min.js binary
